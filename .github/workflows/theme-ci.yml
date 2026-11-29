@@ -96,13 +96,15 @@ jobs:
         env:
           GHOST_VERSION: ${{ steps.ghost.outputs.version }}
 
+      # Kept 5 days (14 before): artifacts count against the organization's 500 MB of Actions storage on GitHub Free, shared by
+      # every theme repo and the site (owner, 29 Nov 2026). Always uploaded: the forced colors screenshots are for review.
       - if: always()
         uses: actions/upload-artifact@v7
         with:
           name: quality-results
           path: quality-results
           include-hidden-files: true
-          retention-days: 14
+          retention-days: 5
 
   # Majors (and anything that fails CI) stay open for review
   automerge:
