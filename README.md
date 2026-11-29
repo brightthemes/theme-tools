@@ -83,7 +83,7 @@ jobs:
 The workflows run only what a change needs, since every repository's minutes count:
 
 - **CI** (build, gscan, the scripts check, zip: about a minute) runs on every pull request push; a newer push cancels the run before it.
-- **Quality** (about five minutes) runs after CI passes, and not on drafts (mark the pull request ready to run it), nor when a pull request only changes docs (`*.md`, `LICENSE`) or `.github/`. On CI, Lighthouse runs once per page (`quality.lighthouseRuns` to change it), locally three times.
+- **Quality** (about five minutes) runs after CI passes, and not on drafts (mark the pull request ready to run it), nor when a pull request only changes docs (`*.md`, `LICENSE`) or `.github/`. It also skips Dependabot's minor and patch updates (the CI job still builds, runs GScan and zips them before the automerge); its major updates, in the `npm-major` group, keep it. On CI, Lighthouse runs once per page (`quality.lighthouseRuns` to change it), locally three times.
 - **Release** checks only commits whose message starts with `v`; **Deploy** skips pushes that only change docs, `.github/`, `demo/` or `theme-tools.json`.
 - **Dependabot** runs monthly (`interval: monthly` in `.github/dependabot.yml`), with minor and patch updates grouped into one pull request; security updates still come when they're published.
 
