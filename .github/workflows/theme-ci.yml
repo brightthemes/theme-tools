@@ -63,11 +63,16 @@ jobs:
         run: npx --yes --package=github:brightthemes/theme-tools#main theme-tools structure
 
   # Not on drafts (it runs when the pull request is marked ready, with "ready_for_review" in the
-  # caller's pull_request types), not when CI fails, and not for docs or workflow changes alone
+  # caller's pull_request types), not when CI fails, and not for docs or workflow changes alone.
+  # Not on Dependabot's minor and patch updates either (owner, 29 Nov 2026, to save Actions minutes):
+  # the CI job's build, GScan and zip still check them before the automerge. Its major updates
+  # (the npm-major group, reviewed by hand) keep the Quality job.
   quality:
     name: Quality
     needs: ci
-    if: inputs.quality && !github.event.pull_request.draft && needs.ci.outputs.theme == 'true'
+    if: >-
+      inputs.quality && !github.event.pull_request.draft && needs.ci.outputs.theme == 'true'
+      && (github.event.pull_request.user.login != 'dependabot[bot]' || contains(github.head_ref, 'npm-major'))
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.workflow }}-quality-${{ github.event.pull_request.number || github.ref }}
