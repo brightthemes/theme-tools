@@ -96,6 +96,7 @@ The workflows run only what a change needs, since every repository's minutes cou
 | `theme-tools scripts` | the scripts check (below) on its own |
 | `theme-tools structure` | the templates, pages and routes check (below) on its own |
 | `theme-tools demo` | sets up the demo site (the deploy workflow runs it after the upload): runs `demo/pages.mjs`, which creates the pages the page templates run on, or gives an existing one its template, and uploads `demo/routes-demo.yaml`; each only when the theme has the file. `GHOST_URL` and `ADMIN_API_KEY` (the deploy's secrets) name the site. Ghost takes routes only from a signed-in staff user, never an integration key, so the routes go up only with `GHOST_EMAIL` and `GHOST_PASSWORD` too (in the workflow, the `GHOST_STAFF_EMAIL` and `GHOST_STAFF_PASSWORD` secrets), and with Ghost's staff device verification off on that site (`"security": { "staffDeviceVerification": false }` in its config), or the sign-in waits for an emailed code. Without them, it says so, and the routes are uploaded by hand in **Settings › Advanced › Labs** when they change |
+| `theme-tools demo-content` | builds `demo/demo-content.json` from `demo/demo-content.mjs` (below): the buyers' demo content, a Ghost import file that goes in the Polar download (not the theme zip) |
 | `theme-tools stamp` | writes `<meta name="ghost-theme" content="Name 1.2.0">` into `default.hbs` |
 | `theme-tools setup [--with-deps]` | installs the quality checks' dependencies and Chromium (`--with-deps`: its system libraries too, for CI) |
 | `theme-tools quality [--no-zip]` | the quality checks (below) |
@@ -165,6 +166,28 @@ Automated checks find part of what WCAG asks. Before a release, also listen to t
 The quick version while you work: with `npm run dev` running (or `BASE_URL` pointing at any Ghost with the theme active), it runs the Playwright checks above in under a minute. The pages come from `demo/content.json` at Ghost's default URLs; ones the site doesn't have are skipped.
 
 Environment variables: `BASE_URL` tests a running Ghost instead (it must have the demo content); `GHOST_VERSION`, `GHOST_PORT`, `GHOST_DIR`; `CHROMIUM_PATH` and `CHROME_PATH` use a local Chromium.
+
+### demo-content
+
+`demo/demo-content.json` is what buyers import (**Settings › Advanced › Import/Export**) to start from the theme's demo pages: the pages its home page and site-wide sections read by slug, and the pages its page templates run on, each with its template. It's a starting point, not a finished site: every page says it's demo content and links to its editor (`/<slug>/edit/`), and images are Unsplash photos or grey placeholders (placehold.co). Pages only, no posts. It isn't `demo/content.json`, the shared test content the quality checks import.
+
+The pages come from `demo/demo-content.mjs`, a function that gets the helpers and returns the pages:
+
+```js
+export default ({ p, b, edit, cta, unsplash }) => [
+  { slug: 'signup', title: 'Sign up', template: 'signup', excerpt: 'Get new posts by email.',
+    image: unsplash('photo-1455390582262-044cdead277a'), alt: 'A pen on a page',
+    caption: 'Demo image from Unsplash. <a href="/signup/edit/">Edit this page</a> to change it.',
+    body: [p('This is demo content. ', edit('signup'), '.')] },
+];
+```
+
+- A page: `slug`, `title`, `excerpt` (at most 300 characters), `template` (the page template's name without `custom-template-`), `image` with `alt` and `caption` (HTML), `tags` (tag slugs; `news` is the tag a new Ghost site has, so a section built from a page's tags shows right after the import) and `body`.
+- Text runs: a string, `b(text)`, `i(text)`, `mark(text)` (Ghost's highlight), `a(text, url)`, `br`, `edit(slug, text?)` (a link to the page's editor).
+- Blocks: `p(...runs)`, `heading(text, tag?)`, `list(...items)`, `button(text, url, alignment?)`, `callout(text, { emoji, background })`, `cta({ text, button: { text, url }, image, background, layout, alignment, label, visibility })`, `product({ title, description, image, rating })`, `toggle(heading, content)`, `image({ src, alt, width, height, caption, href })`, `gallery([{ src, alt, width, height, href }])`, `signup({ header, subheader, buttonText, layout, alignment, background })`. A card's text (`text`, `description`, `content`) is a string, a list of runs, or a list of those (one per paragraph).
+- Images: `unsplash('photo-…')` (Ghost resizes Unsplash photos like its own) and `placeholder(width, height, text)`.
+
+What Ghost does with it (Ghost 6): the pages arrive with their templates, the owner as their author, and an internal `#import-<date>` tag; a slug the site already has gets a second page (`signup-2`), as Ghost never replaces a page on import. Ids come from the theme's name and the slug, so the file only changes when the pages do.
 
 ### release
 
