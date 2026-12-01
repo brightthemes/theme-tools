@@ -182,7 +182,7 @@ export default ({ p, b, edit, cta, unsplash }) => [
 ];
 ```
 
-- A page: `slug`, `title`, `excerpt` (at most 300 characters), `template` (the page template's name without `custom-template-`), `image` with `alt` and `caption` (HTML), `tags` (tag slugs; `news` is the tag a new Ghost site has, so a section built from a page's tags shows right after the import) and `body`.
+- A page: `slug`, `title`, `excerpt` (at most 300 characters), `template` (the page template's name without `custom-template-`), `image` with `alt` and `caption` (HTML), `tags` (tag slugs, or internal tags by name, `#cta`; `news` is the tag a new Ghost site has, so a section built from a page's tags shows right after the import), `meta_description` and `canonical_url` (for themes that read them) and `body`.
 - Text runs: a string, `b(text)`, `i(text)`, `mark(text)` (Ghost's highlight), `a(text, url)`, `br`, `edit(slug, text?)` (a link to the page's editor).
 - Blocks: `p(...runs)`, `heading(text, tag?)`, `list(...items)`, `button(text, url, alignment?)`, `callout(text, { emoji, background })`, `cta({ text, button: { text, url }, image, background, layout, alignment, label, visibility })`, `product({ title, description, image, rating })`, `toggle(heading, content)`, `image({ src, alt, width, height, caption, href })`, `gallery([{ src, alt, width, height, href }])`, `signup({ header, subheader, buttonText, layout, alignment, background })`. A card's text (`text`, `description`, `content`) is a string, a list of runs, or a list of those (one per paragraph).
 - Images: `unsplash('photo-…')` (Ghost resizes Unsplash photos like its own) and `placeholder(width, height, text)`.
