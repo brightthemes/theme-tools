@@ -8,6 +8,8 @@ const help = `theme-tools: dev tooling for Bright Themes' Ghost themes (run in a
   theme-tools scripts                   check that the built scripts the templates load without
                                         type="module" exist and have no import or export (zip runs it)
   theme-tools structure                 check templates, pages and routes against the standard (zip runs it)
+  theme-tools repo                      checks for Bright Themes' own repo, not a buyer's copy: no
+                                        CUSTOMIZATIONS.md (CI and release run it)
   theme-tools demo                      set up the demo site after a deploy: upload demo/routes-demo.yaml and
                                         run demo/pages.mjs (GHOST_URL, ADMIN_API_KEY: the site's integration)
   theme-tools stamp                     write the version into default.hbs (<meta name="ghost-theme">)
@@ -35,6 +37,9 @@ try {
       break;
     case 'scripts':
       (await import('../lib/scripts.mjs')).scripts();
+      break;
+    case 'repo':
+      (await import('../lib/repo.mjs')).repo();
       break;
     case 'structure':
       (await import('../lib/structure.mjs')).structure();
