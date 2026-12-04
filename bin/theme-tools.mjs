@@ -12,6 +12,15 @@ const help = `theme-tools: dev tooling for Bright Themes' Ghost themes (run in a
                                         CUSTOMIZATIONS.md (CI and release run it)
   theme-tools demo                      set up the demo site after a deploy: upload demo/routes-demo.yaml and
                                         run demo/pages.mjs (GHOST_URL, ADMIN_API_KEY: the site's integration)
+  theme-tools migrate-demo <old URL> <new URL> [--replace] [--tiers] [--dir <folder>]
+                                        copy a demo site as it is to a new Ghost: content, files, theme,
+                                        settings, tiers, routes, redirects (FROM_GHOST_EMAIL, FROM_GHOST_PASSWORD,
+                                        TO_GHOST_EMAIL, TO_GHOST_PASSWORD: staff sign-ins); not members
+                                        (--tiers: only set the tiers as on the old site)
+  theme-tools deploy-secrets <owner/repo> <demo site URL> [--dry-run]
+                                        point a theme repo's Deploy workflow at a demo site: a "GitHub deploy"
+                                        integration's Admin API key there, then the deploy's four secrets with
+                                        gh (GHOST_STAFF_EMAIL, GHOST_STAFF_PASSWORD: a staff sign-in)
   theme-tools stamp                     write the version into default.hbs (<meta name="ghost-theme">)
   theme-tools setup [--with-deps]       install the quality checks' dependencies and Chromium
                                         (--with-deps: Chromium's system libraries too, for CI)
@@ -47,6 +56,20 @@ try {
     case 'demo':
       await (await import('../lib/demo.mjs')).demo();
       break;
+    case 'migrate-demo': {
+      const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--dir');
+      const dirAt = args.indexOf('--dir');
+      await (await import('../lib/migrate.mjs')).migrateDemo({
+        from: positional[0], to: positional[1], replace: flag('--replace'), dir: dirAt >= 0 ? args[dirAt + 1] : undefined,
+        tiersOnly: flag('--tiers')
+      });
+      break;
+    }
+    case 'deploy-secrets': {
+      const positional = args.filter((a) => !a.startsWith('--'));
+      await (await import('../lib/deploy-secrets.mjs')).deploySecrets({ repo: positional[0], url: positional[1], dryRun: flag('--dry-run') });
+      break;
+    }
     case 'stamp': {
       const stamped = (await import('../lib/stamp.mjs')).stamp();
       console.log(stamped ? 'Stamped default.hbs' : 'default.hbs has no theme-color or ghost-theme meta tag: nothing stamped');
