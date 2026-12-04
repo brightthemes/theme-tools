@@ -17,6 +17,10 @@ const help = `theme-tools: dev tooling for Bright Themes' Ghost themes (run in a
                                         settings, tiers, routes, redirects (FROM_GHOST_EMAIL, FROM_GHOST_PASSWORD,
                                         TO_GHOST_EMAIL, TO_GHOST_PASSWORD: staff sign-ins); not members
                                         (--tiers: only set the tiers as on the old site)
+  theme-tools deploy-secrets <owner/repo> <demo site URL> [--dry-run]
+                                        point a theme repo's Deploy workflow at a demo site: a "GitHub deploy"
+                                        integration's Admin API key there, then the deploy's four secrets with
+                                        gh (GHOST_STAFF_EMAIL, GHOST_STAFF_PASSWORD: a staff sign-in)
   theme-tools stamp                     write the version into default.hbs (<meta name="ghost-theme">)
   theme-tools setup [--with-deps]       install the quality checks' dependencies and Chromium
                                         (--with-deps: Chromium's system libraries too, for CI)
@@ -59,6 +63,11 @@ try {
         from: positional[0], to: positional[1], replace: flag('--replace'), dir: dirAt >= 0 ? args[dirAt + 1] : undefined,
         tiersOnly: flag('--tiers')
       });
+      break;
+    }
+    case 'deploy-secrets': {
+      const positional = args.filter((a) => !a.startsWith('--'));
+      await (await import('../lib/deploy-secrets.mjs')).deploySecrets({ repo: positional[0], url: positional[1], dryRun: flag('--dry-run') });
       break;
     }
     case 'stamp': {
