@@ -12,10 +12,11 @@ const help = `theme-tools: dev tooling for Bright Themes' Ghost themes (run in a
                                         CUSTOMIZATIONS.md (CI and release run it)
   theme-tools demo                      set up the demo site after a deploy: upload demo/routes-demo.yaml and
                                         run demo/pages.mjs (GHOST_URL, ADMIN_API_KEY: the site's integration)
-  theme-tools migrate-demo <old URL> <new URL> [--replace] [--dir <folder>]
+  theme-tools migrate-demo <old URL> <new URL> [--replace] [--tiers] [--dir <folder>]
                                         copy a demo site as it is to a new Ghost: content, files, theme,
-                                        settings, routes, redirects (FROM_GHOST_EMAIL, FROM_GHOST_PASSWORD,
+                                        settings, tiers, routes, redirects (FROM_GHOST_EMAIL, FROM_GHOST_PASSWORD,
                                         TO_GHOST_EMAIL, TO_GHOST_PASSWORD: staff sign-ins); not members
+                                        (--tiers: only set the tiers as on the old site)
   theme-tools stamp                     write the version into default.hbs (<meta name="ghost-theme">)
   theme-tools setup [--with-deps]       install the quality checks' dependencies and Chromium
                                         (--with-deps: Chromium's system libraries too, for CI)
@@ -55,7 +56,8 @@ try {
       const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--dir');
       const dirAt = args.indexOf('--dir');
       await (await import('../lib/migrate.mjs')).migrateDemo({
-        from: positional[0], to: positional[1], replace: flag('--replace'), dir: dirAt >= 0 ? args[dirAt + 1] : undefined
+        from: positional[0], to: positional[1], replace: flag('--replace'), dir: dirAt >= 0 ? args[dirAt + 1] : undefined,
+        tiersOnly: flag('--tiers')
       });
       break;
     }
