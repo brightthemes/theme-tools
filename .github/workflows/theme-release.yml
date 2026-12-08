@@ -114,6 +114,6 @@ jobs:
           {
             echo "### v$VERSION is published. Next: update brightthemes.com"
             echo ""
-            echo "In **brightthemes-astro**: Actions › Theme release › Run workflow, slug \`$NAME\`, version \`$VERSION\`"
+            echo "In **brightthemes** (the site repo): Actions › Theme release › Run workflow, slug \`$NAME\`, version \`$VERSION\`"
             echo "(or \`npm run theme:release -- $NAME $VERSION --repo <checkout>\`), then merge the pull request it opens."
           } >> "$GITHUB_STEP_SUMMARY"
