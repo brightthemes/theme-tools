@@ -35,7 +35,7 @@ test.describe('signed in', () => {
   }
 
   // The account page, where it's built from Skeleton's member partials (data-member-* hooks):
-  // details, a newsletter on and off, and custom fields saved through the page
+  // details, a newsletter on and off, and custom fields saved through the page when it shows them
   test('signed in: account page saves', async ({ page, isMobile }, info) => {
     test.skip(isMobile, 'Runs on desktop');
     const account = quality.members.pages.find((p) => p.includes('account')) || '/account/';
@@ -74,8 +74,9 @@ test.describe('signed in', () => {
       await expect.poll(async () => (await own()).newsletters.length, { timeout: 5000 }).toBe(before);
     });
 
-    if (member.fields?.length) {
-      const fields = page.locator('[data-member-custom-fields]');
+    // Custom fields only where the theme puts them on the account page: a theme can leave them out
+    const fields = page.locator('[data-member-custom-fields]');
+    if (member.fields?.length && (await fields.count())) {
       const company = member.fields.find((f) => f.name === 'Company');
       await attempt('Read-only custom field shown', async () => {
         await expect(fields).toContainText('A-1001', { timeout: 5000 });

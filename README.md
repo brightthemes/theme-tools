@@ -159,7 +159,7 @@ Installs the latest Ghost 6 once (in `~/.cache/ghost-theme-tests`, never under `
   - **Forced colors** (Windows High Contrast): screenshots of the home page and the post in `quality-results/forced-colors/`, to look at.
 - **Signed in** (`quality/members.spec.mjs`): the test Ghost also gets a second newsletter, four custom fields on Ghost 6.78+ (short text, list and address members can edit, and a read-only one), and a member, Reader O'Brien, signed in once through a Ghost sign-in link. As that member:
   - each page in `quality.members.pages` (the account and membership pages and the home page by default): status, console errors, horizontal scrolling and axe in each color scheme; pages the site doesn't have are skipped
-  - on an account page built from Skeleton's member partials (`data-member-*` hooks): the name is shown and saved, a newsletter goes on and off, the read-only custom field is shown and a custom field is saved, each checked against what Ghost then holds
+  - on an account page built from Skeleton's member partials (`data-member-*` hooks): the name is shown and saved, a newsletter goes on and off, and, where the page shows the custom fields (`data-member-custom-fields`; a theme can leave them out), the read-only one is shown and one is saved, each checked against what Ghost then holds
 - Before axe reads a page, empty text fields get sample text: an empty field has no text to check contrast on, so light text on a white field in dark mode would otherwise pass.
 - **Lighthouse** on the home page and the longest post (3 runs each).
 - **Size budget** of the built files, gzipped.
