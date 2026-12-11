@@ -21,6 +21,9 @@ const help = `theme-tools: dev tooling for Bright Themes' Ghost themes (run in a
                                         point a theme repo's Deploy workflow at a demo site: a "GitHub deploy"
                                         integration's Admin API key there, then the deploy's four secrets with
                                         gh (GHOST_STAFF_EMAIL, GHOST_STAFF_PASSWORD: a staff sign-in)
+  theme-tools sync [--interval <s>] [--no-build]
+                                        keep a local checkout up to date with its branch: fetch every 30s,
+                                        fast-forward and build when there are new commits (never merges)
   theme-tools stamp                     write the version into default.hbs (<meta name="ghost-theme">)
   theme-tools setup [--with-deps]       install the quality checks' dependencies and Chromium
                                         (--with-deps: Chromium's system libraries too, for CI)
@@ -68,6 +71,11 @@ try {
     case 'deploy-secrets': {
       const positional = args.filter((a) => !a.startsWith('--'));
       await (await import('../lib/deploy-secrets.mjs')).deploySecrets({ repo: positional[0], url: positional[1], dryRun: flag('--dry-run') });
+      break;
+    }
+    case 'sync': {
+      const at = args.indexOf('--interval');
+      (await import('../lib/sync.mjs')).sync({ interval: at >= 0 ? args[at + 1] : undefined, build: !flag('--no-build') });
       break;
     }
     case 'stamp': {
