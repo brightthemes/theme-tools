@@ -124,7 +124,7 @@ Every theme follows one standard for templates, pages and routes (Skeleton's `DE
 - **templates in folders** other than `partials/` and `demo/` (`members/`)
 - **demo files** outside `demo/`, and demo routes not named `demo/routes-demo.yaml` (its templates must exist)
 - **pages read by slug** (`{{#get "pages" filter="slug:…"}}`, literal slugs) not named `home-<name>` (home page sections) or `section-<name>` (everything else)
-- **Portal links written by hand**, in a theme with the **Members links** setting (`members_links`: `Portal` or `Theme pages`): `data-portal="signin"`, `"signup"` or `"account"` (or `#/portal/signin`…) anywhere but `partials/member-link.hbs`. Those links take their `href` from `<a {{> member-link to="signin"}}>`, so they follow the setting. Portal's own actions, a tier's checkout and `account/plans`, aren't checked
+- **Portal links written by hand**, in a theme with the **Members links** setting (`members_links`: `Portal` or `Theme pages`): any `data-portal` or `#/portal/…` link outside `partials/member-link.hbs`, which gives sign in, sign up, the account and the plans their `href` from the setting (`<a {{> member-link to="signin"}}>`). The actions only Portal can do pass: a tier's checkout (`signup/{{id}}/monthly` or `yearly`) and changing plan (`account/plans`) in `partials/member-tiers.hbs` and `member-subscriptions.hbs`. A theme lists another Portal-only link under `structure.allow` as `portal:<file>:<link>`, with a reason (`portal:partials/support.hbs:support`)
 
 A sold theme keeps its older names, since posts store their template's name and buyers' `routes.yaml` and pages use the old ones. Each is listed in `theme-tools.json` under `structure.allow`, with a reason; `*` matches any characters:
 
